@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>EcoSort — Waste Segregation & Reuse</title>
+  <meta name="description" content="Upload a photo of waste, get instant classification and reuse suggestions. Competition-ready Eco-Modern design." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Fraunces:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+  <style>
+    /* ---------- Design tokens ---------- */
+    :root{
+      --bg-1: #f3f8f6;
+      --bg-2: #e8f9ee;
+      --card: rgba(255,255,255,0.85);
+      --glass: rgba(255,255,255,0.6);
+      --accent: #0ea66b; /* primary green */
+      --accent-2: #0b7552;
+      --muted: #556170;
+      --glass-border: rgba(14,166,107,0.12);
+      --shadow: 0 8px 30px rgba(8,20,15,0.08);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+    }
+
+    /* ---------- Reset / base ---------- */n
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;font-family:'Inter',system-ui,Segoe UI,Roboto,Arial;color:#062424;background:linear-gradient(180deg,var(--bg-1),#ffffff);
+      -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;line-height:1.45;
+      padding:32px;
+    }
+
+    .container{max-width:1100px;margin:0 auto}
+
+    header{display:flex;align-items:center;gap:18px;margin-bottom:18px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:56px;height:56px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 6px 20px rgba(11,117,82,0.18)}
+    .logo svg{filter:drop-shadow(0 6px 18px rgba(14,166,107,0.15))}
+    h1{font-family:'Fraunces',serif;margin:0;font-size:20px;color:#063b2f}
+    .tag{color:var(--muted);font-size:13px}
+
+    /* ---------- Layout ---------- */
+    .grid{display:grid;grid-template-columns:1fr 360px;gap:22px;align-items:start}
+
+    /* ---------- Upload Card ---------- */
+    .card{background:var(--card);border-radius:var(--radius-lg);padding:22px;box-shadow:var(--shadow);border:1px solid var(--glass-border)}
+
+    .uploader{
+      border-radius:12px;padding:22px;border:2px dashed rgba(11,117,82,0.12);display:flex;flex-direction:column;align-items:center;gap:12px;cursor:pointer;transition:all .28s ease;position:relative;overflow:hidden
+    }
+    .uploader:hover{transform:translateY(-4px);box-shadow:0 12px 36px rgba(8,20,15,0.06)}
+    .uploader:focus{outline:3px solid rgba(14,166,107,0.12)}
+
+    .uploader .title{font-weight:700;color:var(--accent-2)}
+    .uploader .hint{color:var(--muted);font-size:13px}
+
+    input[type=file]{display:none}
+    .preview{width:100%;max-height:360px;border-radius:10px;object-fit:cover;display:block;box-shadow:0 6px 24px rgba(11,117,82,0.06);border:1px solid rgba(6,58,43,0.03)}
+
+    /* animated glow */
+    .uploader::after{content:"";position:absolute;inset:-40%;background:radial-gradient(circle at 20% 10%, rgba(14,166,107,0.12), transparent 8%), radial-gradient(circle at 80% 80%, rgba(11,117,82,0.06), transparent 12%);opacity:0;transition:opacity .45s ease}
+    .uploader:hover::after{opacity:1}
+
+    /* Result */
+    .result-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}
+    .pill{background:linear-gradient(90deg,rgba(14,166,107,0.12),rgba(11,117,82,0.06));padding:8px 12px;border-radius:999px;font-weight:700;color:var(--accent-2);display:inline-flex;align-items:center;gap:8px}
+
+    .result-box{display:grid;grid-template-columns:1fr;gap:14px;margin-top:12px}
+    .card-sm{background:linear-gradient(180deg,rgba(255,255,255,0.7),rgba(255,255,255,0.55));padding:12px;border-radius:12px;border:1px solid rgba(6,58,43,0.04)}
+
+    .bin{display:inline-block;padding:8px 12px;border-radius:10px;font-weight:700}
+    .bin.org{background:linear-gradient(90deg,#dff8e9,#e6fff4);color:#0b5f34}
+    .bin.recy{background:linear-gradient(90deg,#e7f4ff,#f7fbff);color:#0b3c6a}
+    .bin.metal{background:#f5f6f8;color:#28303a}
+    .bin.paper{background:linear-gradient(90deg,#fff7e6,#fffdf3);color:#6b4e00}
+
+    /* Reuse chips */
+    .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+    .chip{background:rgba(10,10,10,0.03);padding:8px 10px;border-radius:999px;font-size:13px}
+
+    /* Tips */
+    .tips{margin-top:14px;color:var(--muted);font-size:14px}
+
+    /* Sidebar */
+    aside .small{font-size:13px;color:var(--muted)}
+    .rules{display:grid;gap:8px;margin-top:12px}
+    .rule{display:flex;gap:12px;align-items:flex-start}
+    .rule svg{flex:0 0 36px}
+
+    /* Footer */
+    footer{margin-top:18px;text-align:center;color:var(--muted);font-size:13px}
+
+    /* ---------- Animations ---------- */
+    .fade-in{animation:fadeInUp .5s ease both}
+    @keyframes fadeInUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+    /* Responsive */
+    @media (max-width:1000px){
+      .grid{grid-template-columns:1fr}
+      .brand{gap:10px}
+    }
+
+    /* Accessibility helpers */
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden>
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2C7.589 2 4 5.589 4 10c0 5.333 6.667 10 8 10s8-4.667 8-10c0-4.411-3.589-8-8-8z" fill="white" opacity="0.12"/>
+            <path d="M7 13c1.5-2 4-3 7-3" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M12 7v6" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1>EcoSort <span class="tag">— Smart Waste Segregation</span></h1>
+          <div class="tag">Upload an image • instant classification • reuse suggestions</div>
+        </div>
+      </div>
+    </header>
+
+    <main class="grid">
+      <section class="card fade-in" aria-labelledby="uploadTitle">
+        <h2 id="uploadTitle" style="margin:0 0 8px 0">Upload waste photo</h2>
+        <p class="tag" style="margin:0 0 14px 0">High-quality photos give better classifications. This is a demo — replace heuristic with ML for production.</p>
+
+        <label for="file" class="uploader" id="dropzone" tabindex="0">
+          <div style="display:flex;align-items:center;gap:14px;width:100%">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" aria-hidden>
+              <rect x="3" y="3" width="18" height="18" rx="6" fill="white" opacity="0.06"></rect>
+              <path d="M12 7v6" stroke="#0b7552" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+              <path d="M7 13c1.5-2 4-3 7-3" stroke="#0b7552" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+            <div style="flex:1;text-align:left">
+              <div class="title">Click or drop an image here</div>
+              <div class="hint">Supports JPG/PNG — single item or small pile. Max ~10MB.</div>
+            </div>
+            <div class="pill">Start</div>
+          </div>
+          <input id="file" type="file" accept="image/*" aria-label="Upload waste image">
+          <img id="preview" class="preview" alt="Uploaded preview"/>
+        </label>
+
+        <canvas id="work" width="640" height="480" style="display:none"></canvas>
+
+        <div class="result-box" id="results">
+          <div class="card-sm" id="resultSummary" aria-live="polite">
+            <div style="display:flex;align-items:center;justify-content:space-between">
+              <div>
+                <div style="font-weight:800;color:var(--accent-2);text-transform:capitalize" id="detected">No image analyzed</div>
+                <div class="tag" id="detectedSub">Upload to get segregation and reuse suggestions</div>
+              </div>
+              <div id="binTag" class="bin" aria-hidden>—</div>
+            </div>
+            <div id="reuseArea" style="margin-top:12px"></div>
+            <div class="tips" id="imgStats" style="margin-top:8px"></div>
+          </div>
+
+          <div class="card-sm" id="quickActions">
+            <strong>Quick actions</strong>
+            <div class="chips" id="actionChips">
+              <div class="chip">Compost at home</div>
+              <div class="chip">Rinse & recycle bottles</div>
+              <div class="chip">Take metal to scrap dealer</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tips">Tip: For best results photograph items on a plain background in daylight. This demo uses a client-side heuristic — integrate TensorFlow.js or a server model for robust classification.</div>
+      </section>
+
+      <aside class="card fade-in" aria-labelledby="analysisTitle">
+        <h3 id="analysisTitle" style="margin-top:0">Analysis & Resources</h3>
+        <p class="small">This panel explains categories and developer integration notes.</p>
+
+        <div class="rules">
+          <div class="rule">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="#e6fff4"/><path d="M8 12c1.6-2 4.5-3 7-3" stroke="#0ea66b" stroke-width="1.4" stroke-linecap="round"/></svg>
+            <div>
+              <strong>Organic</strong>
+              <div class="small">Food waste, peels, garden trimmings — ideal for composting or vermicompost.</div>
+            </div>
+          </div>
+
+          <div class="rule">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="4" fill="#eef7ff"/><path d="M7 13c1.5-2 4-3 7-3" stroke="#0b3c6a" stroke-width="1.4" stroke-linecap="round"/></svg>
+            <div>
+              <strong>Recyclables</strong>
+              <div class="small">Plastics, glass, paper — rinse and keep dry. Follow local recycle codes (PET, HDPE, etc.).</div>
+            </div>
+          </div>
+
+          <div class="rule">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="4" fill="#fff7e8"/><path d="M7 13c1.5-2 4-3 7-3" stroke="#6b4e00" stroke-width="1.4" stroke-linecap="round"/></svg>
+            <div>
+              <strong>Paper</strong>
+              <div class="small">Keep clean and dry — reuse cardboard for storage or shred for compost bedding.</div>
+            </div>
+          </div>
+        </div>
+
+        <hr style="border:none;border-top:1px dashed rgba(6,58,43,0.06);margin:12px 0">
+        <strong>Developer notes</strong>
+        <ul class="small" style="margin-top:8px">
+          <li>To add an ML model: integrate TensorFlow.js MobileNet or your custom model for client-side inference.</li>
+          <li>Or upload the image to a server endpoint (Flask/Node) for model inference; ensure privacy & consent.</li>
+          <li>We provide clear ARIA labels and a logical DOM order for accessibility.</li>
+        </ul>
+      </aside>
+    </main>
+
+    <footer>
+      Made with ♥ for the planet • Good luck with your competition submission 🚀
+    </footer>
+  </div>
+
+  <script>
+    async function analyzeImage(img) {
+    const file = fileInput.files[0];
+    if (!file) return alert("Please select an image first.");
+
+    const formData = new FormData();
+    formData.append("image", file);
+
+    const response = await fetch("/predict", {
+      method: "POST",
+      body: formData
+    });
+
+    const result = await response.json();
+
+    detected.textContent = result.class.replace("_", " ");
+    detectedSub.textContent = `Confidence: ${result.confidence.toFixed(2)}%`;
+    binTag.textContent = result.class.toUpperCase();
+    reuseArea.innerHTML = `<strong>Reuse Suggestion:</strong> ${result.suggestion}`;
+  }
+
+  </script>
+</body>
+</html>

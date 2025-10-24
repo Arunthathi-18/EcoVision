@@ -1,0 +1,9 @@
+{
+    "plant_waste": "Can be converted into biomass fuel or compost.",
+    "organic_waste": "Can be used for compost or biogas production.",
+    "plastic": "Can be recycled into containers, fabrics, or fuel.",
+    "metal": "Can be melted and reused in construction or tools.",
+    "glass": "Can be crushed and remelted to make new glass.",
+    "paper": "Can be recycled into packaging or insulation.",
+    "ewaste": "Can be processed to recover gold, copper, and reusable parts."
+}
